@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Premium Viba — Jewelry Try The Look</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #151413; }
+
+    header {
+      height: 60px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #efefef; position: sticky; top: 0; background: #fff; z-index: 20;
+    }
+    .brand { font-weight: 900; letter-spacing: 0.1em; font-size: 17px; }
+    .nav-links { display: flex; gap: 22px; font-size: 13px; color: #555; }
+    .bag-btn { background: none; border: none; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+    .layout { display: grid; grid-template-columns: 1fr 350px; min-height: calc(100vh - 60px); }
+    .stage-area { padding: 28px 36px 22px; display: flex; flex-direction: column; justify-content: space-between; }
+    .hero h1 { margin: 0; font-size: 38px; font-weight: 600; letter-spacing: -0.03em; }
+    .hero p { margin: 6px 0 0; font-size: 13px; color: #666; }
+
+    .runway {
+      position: relative; height: 470px; display: flex; align-items: flex-end; justify-content: center;
+      margin: 12px 0 18px; overflow: hidden;
+    }
+    .slot {
+      position: absolute; bottom: 0; transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer; display: flex; align-items: flex-end; justify-content: center;
+    }
+    .slot img { height: 100%; width: auto; object-fit: contain; object-position: bottom; pointer-events: none; }
+    .slot.c  { height: 455px; left: 50%; transform: translateX(-50%); z-index: 5; opacity: 1; }
+    .slot.l1 { height: 385px; left: 27%; transform: translateX(-50%); z-index: 3; opacity: 0.45; filter: blur(1.2px); }
+    .slot.r1 { height: 385px; left: 73%; transform: translateX(-50%); z-index: 3; opacity: 0.45; filter: blur(1.2px); }
+    .slot.l2 { height: 310px; left: 11%; transform: translateX(-50%); z-index: 1; opacity: 0.2;  filter: blur(2.4px); }
+    .slot.r2 { height: 310px; left: 89%; transform: translateX(-50%); z-index: 1; opacity: 0.2;  filter: blur(2.4px); }
+
+    .ticks { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 10px; }
+    .tick { background: none; border: none; padding: 0; text-align: left; cursor: pointer; }
+    .tick .line { height: 2px; background: #e2e2e2; margin-bottom: 6px; transition: background 0.2s; }
+    .tick.active .line { background: #151413; height: 2.5px; }
+    .tick .lbl { font-size: 11px; color: #777; }
+    .tick.active .lbl { color: #151413; font-weight: 700; }
+
+    .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .controls-left { display: flex; align-items: center; gap: 10px; }
+    .controls-left button { background: none; border: none; font-size: 18px; cursor: pointer; padding: 4px 8px; }
+    .auto-btn {
+      border: 1px solid #151413 !important; border-radius: 999px;
+      padding: 5px 12px !important; font-size: 12px !important; font-weight: 600;
+      background: #fff !important; color: #151413;
+    }
+    .auto-btn.on { background: #151413 !important; color: #fff; }
+
+    .panel { border-left: 1px solid #efefef; padding: 24px 22px; display: flex; flex-direction: column; justify-content: space-between; }
+    .panel h2 { margin: 0 0 14px; font-size: 14px; }
+    .piece {
+      display: grid; grid-template-columns: 60px 1fr 26px; gap: 10px; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid #f2f2f2; cursor: pointer;
+    }
+    .piece:hover { background: #fafafa; margin: 0 -10px; padding: 12px 10px; border-radius: 6px; }
+    .thumb {
+      width: 60px; height: 60px; background: #f6f4ef; border-radius: 6px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; border: 1px solid #eceae4;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .meta-title { font-size: 13px; font-weight: 600; }
+    .meta-sub { font-size: 11px; color: #777; margin-top: 2px; }
+    .meta-price { font-size: 12px; font-weight: 600; color: #151413; margin-top: 2px; }
+    .sizes { display: flex; gap: 4px; margin-top: 6px; }
+    .sz { border: 1px solid #ddd; background: #fff; font-size: 10px; font-weight: 600; padding: 3px 7px; cursor: pointer; }
+    .sz.active { background: #151413; color: #fff; border-color: #151413; }
+    .plus { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ddd; background: #fff; cursor: pointer; font-weight: 700; }
+
+    .complete-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+    .strike { text-decoration: line-through; color: #999; font-size: 12px; margin-right: 6px; }
+    .add-btn { width: 100%; background: #151413; color: #fff; border: none; padding: 13px; font-weight: 600; cursor: pointer; }
+
+    /* Macro Detail Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; align-items: center; justify-content: center; z-index: 70; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; max-width: 680px; width: 100%; border-radius: 10px;
+      display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+    }
+    .zoom-box { position: relative; background: #f7f5f0; overflow: hidden; min-height: 300px; cursor: zoom-in; }
+    .zoom-box img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease; }
+    .zoom-box.zoomed { cursor: zoom-out; }
+    .zoom-box.zoomed img { transform: scale(1.85); }
+    .modal-body { padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+
+    /* Bag Drawer */
+    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; justify-content: flex-end; z-index: 60; }
+    .drawer-bg.open { display: flex; }
+    .drawer { width: 350px; max-width: 100%; background: #fff; height: 100%; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+    .bag-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .panel { border-left: none; border-top: 1px solid #efefef; }
+      .slot.l2, .slot.r2 { display: none; }
+      .modal { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">PREMIUM VIBA</div>
+    <div class="nav-links"><span>Home</span><span>Runway</span><span>Looks</span></div>
+    <button class="bag-btn" id="openBag">Bag (<span id="bagCount">0</span>)</button>
+  </header>
+
+  <div class="layout">
+    <section class="stage-area">
+      <div class="hero">
+        <h1>Try the Look.</h1>
+        <p>অটো-প্লেতে লুক বদলাচ্ছে। ডানপাশের যেকোনো জুয়েলারিতে ক্লিক করে ম্যাক্রো ডিটেইলস ও জুম দেখুন।</p>
+      </div>
+      <div class="runway" id="runway"></div>
+      <div>
+        <div class="ticks" id="ticks"></div>
+        <div class="controls">
+          <div class="controls-left">
+            <button type="button" id="prevBtn">←</button>
+            <button type="button" id="nextBtn">→</button>
+            <button type="button" class="auto-btn on" id="autoBtn">Auto-Play: ON</button>
+          </div>
+          <span style="font-size:11px;color:#777;" id="counterText">01 / 06</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div>
+        <h2>In this look</h2>
+        <div id="pieces"></div>
+      </div>
+      <div>
+        <div class="complete-row">
+          <div>
+            <strong style="font-size:13px;">Complete the look</strong>
+            <small style="display:block;color:#777;font-size:11px;">Bundle all pieces &amp; save 10%</small>
+          </div>
+          <div>
+            <span class="strike" id="rawTotal">৳0</span>
+            <strong id="bundleTotal">৳0</strong>
+          </div>
+        </div>
+        <button type="button" class="add-btn" id="addLookBtn">Add full look to bag →</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Macro Zoom Detail Modal -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal">
+      <div class="zoom-box" id="zoomBox" title="ক্লিক করে জুম করুন">
+        <img id="modalImg" src="" alt="" />
+      </div>
+      <div class="modal-body">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:start;">
+            <h3 id="modalTitle" style="margin:0;font-size:18px;"></h3>
+            <button type="button" id="closeModal" style="background:none;border:none;font-size:18px;cursor:pointer;">✕</button>
+          </div>
+          <p id="modalSub" style="color:#666;font-size:12px;margin:6px 0 12px;"></p>
+          <p id="modalDesc" style="font-size:13px;line-height:1.5;color:#333;"></p>
+          <div id="modalPrice" style="font-size:16px;font-weight:700;margin-top:12px;"></div>
+        </div>
+        <button type="button" class="add-btn" id="modalAddBtn">Add piece to bag</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer-bg" id="drawerBg">
+    <div class="drawer">
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+          <strong>Styling Bag</strong>
+          <button type="button" id="closeBag" style="background:none;border:none;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <div id="bagItems"></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:12px;">
+          <span>Total</span><span id="bagTotal">৳0</span>
+        </div>
+        <button type="button" class="add-btn" id="checkoutBtn">Checkout</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SIZES = ["S", "M", "L", "XL"];
+      const looks = [
+        {
+          code: "01", title: "Royal Gold", file: "./look-01-main.png",
+          items: [
+            { id: "j1a", name: "Royal Choker Necklace", sub: "22K Gold • Handcrafted", price: 145000, thumb: "./look-01-main.png", desc: "সূক্ষ্ম নকশার গোল্ড চোকার—ক্লোজ-আপ ও জুম করে কারুকাজ দেখুন।" },
+            { id: "j1b", name: "Bridal Long Haar", sub: "22K Gold • Traditional", price: 285000, thumb: "./look-02-main.png", desc: "হেভি ব্রাইডাল হার, নিখুঁত ফিনিশিংসহ।" },
+            { id: "j1c", name: "Artisan Jhumka Earrings", sub: "22K Gold • Pair", price: 75000, thumb: "./look-03-main.png", desc: "হালকা ও ব্যালান্সড ঝুমকা ডিজাইন।" }
+          ]
+        },
+        {
+          code: "02", title: "Bridal Heritage", file: "./look-02-main.png",
+          items: [
+            { id: "j2a", name: "Heritage Rani Haar", sub: "22K Gold • Suite", price: 310000, thumb: "./look-02-main.png", desc: "ঐতিহ্যবাহী হেরিটেজ নেকলেস।" },
+            { id: "j2b", name: "Kundan Chandbali", sub: "22K Gold • Pair", price: 92000, thumb: "./look-04-main.png", desc: "চাঁদবালি কানের দুল।" }
+          ]
+        },
+        {
+          code: "03", title: "Traditional Polki", file: "./look-03-main.png",
+          items: [
+            { id: "j3a", name: "Polki Statement Set", sub: "22K Gold • Festive", price: 265000, thumb: "./look-03-main.png", desc: "উৎসবের জন্য পোলকি সেট।" },
+            { id: "j3b", name: "Sculpted Gold Bangles", sub: "22K Gold • Set of 4", price: 135000, thumb: "./look-05-main.png", desc: "চার পিসের চুড়ি সেট।" }
+          ]
+        },
+        {
+          code: "04", title: "Temple Set", file: "./look-04-main.png",
+          items: [
+            { id: "j4a", name: "Temple Motif Haar", sub: "22K Gold • Antique", price: 240000, thumb: "./look-04-main.png", desc: "অ্যান্টিক টেম্পল মোটিফ হার।" },
+            { id: "j4b", name: "Studded Gold Tops", sub: "22K Gold • Pair", price: 64000, thumb: "./look-06-main.png", desc: "ডেইলি ও পার্টি টপস।" }
+          ]
+        },
+        {
+          code: "05", title: "Kundan Suite", file: "./look-05-main.png",
+          items: [
+            { id: "j5a", name: "Kundan Choker Suite", sub: "22K Gold • Bridal", price: 295000, thumb: "./look-05-main.png", desc: "কুন্দন চোকার স্যুট।" },
+            { id: "j5b", name: "Filigree Cuff", sub: "22K Gold • Single", price: 88000, thumb: "./look-01-main.png", desc: "ফিলিগ্রি কাফ ব্রেসলেট।" }
+          ]
+        },
+        {
+          code: "06", title: "Modern Gold", file: "./look-06-main.png",
+          items: [
+            { id: "j6a", name: "Minimal Gold Collar", sub: "21K Gold • Sleek", price: 120000, thumb: "./look-06-main.png", desc: "মডার্ন মিনিমাল কলার নেকলেস।" },
+            { id: "j6b", name: "Drop Earrings", sub: "21K Gold • Pair", price: 58000, thumb: "./look-02-main.png", desc: "এলিগ্যান্ট ড্রপ ইয়াররিংস।" }
+          ]
+        }
+      ];
+
+      let active = 0;
+      let autoPlay = true;
+      let timer = null;
+      let modalItem = null;
+      const chosen = {};
+      const bag = [];
+
+      function renderRunway() {
+        const slots = [
+          { d: -2, cls: "l2" }, { d: -1, cls: "l1" }, { d: 0, cls: "c" },
+          { d: 1,  cls: "r1" }, { d: 2,  cls: "r2" }
+        ];
+        const runway = document.getElementById("runway");
+        runway.innerHTML = slots.map(({ d, cls }) => {
+          const idx = (active + d + looks.length) % looks.length;
+          const look = looks[idx];
+          return `<div class="slot ${cls}" data-d="${d}"><img src="${look.file}" alt="${look.title}" /></div>`;
+        }).join("");
+
+        runway.querySelectorAll(".slot").forEach(el => {
+          el.onclick = () => {
+            const d = Number(el.dataset.d);
+            if (d !== 0) { active = (active + d + looks.length) % looks.length; renderAll(); }
+          };
+        });
+      }
+
+      function renderTicks() {
+        const ticks = document.getElementById("ticks");
+        ticks.innerHTML = looks.map((l, i) =>
+          `<button type="button" class="tick ${i === active ? "active" : ""}" data-i="${i}"><div class="line"></div><div class="lbl">${l.code} ${l.title}</div></button>`
+        ).join("");
+        ticks.querySelectorAll(".tick").forEach(b => {
+          b.onclick = () => { active = Number(b.dataset.i); renderAll(); };
+        });
+        document.getElementById("counterText").textContent = `${looks[active].code} / 06`;
+      }
+
+      function renderPanel() {
+        const look = looks[active];
+        let raw = 0;
+        const pieces = document.getElementById("pieces");
+        pieces.innerHTML = look.items.map((it, i) => {
+          raw += it.price;
+          if (!chosen[it.id]) chosen[it.id] = "M";
+          return `
+            <div class="piece" data-open="${it.id}">
+              <div class="thumb"><img src="${it.thumb}" alt="${it.name}" /></div>
+              <div>
+                <div class="meta-title">${it.name}</div>
+                <div class="meta-sub">${it.sub}</div>
+                <div class="meta-price">৳${it.price.toLocaleString()}</div>
+                <div class="sizes">
+                  ${SIZES.map(s => `<button type="button" class="sz ${chosen[it.id] === s ? "active" : ""}" data-id="${it.id}" data-s="${s}">${s}</button>`).join("")}
+                </div>
+              </div>
+              <button type="button" class="plus" data-add="${it.id}">+</button>
+            </div>
+          `;
+        }).join("");
+
+        pieces.querySelectorAll(".piece").forEach(row => {
+          row.onclick = (e) => {
+            if (e.target.closest(".sz") || e.target.closest(".plus")) return;
+            const item = look.items.find(x => x.id === row.dataset.open);
+            if (item) openModal(item);
+          };
+        });
+
+        pieces.querySelectorAll(".sz").forEach(b => {
+          b.onclick = (e) => { e.stopPropagation(); chosen[b.dataset.id] = b.dataset.s; renderPanel(); };
+        });
+
+        pieces.querySelectorAll(".plus").forEach(b => {
+          b.onclick = (e) => {
+            e.stopPropagation();
+            const it = look.items.find(x => x.id === b.dataset.add);
+            if (it) { bag.push({ name: it.name, size: chosen[it.id] || "M", price: it.price }); renderBag(); }
+          };
+        });
+
+        document.getElementById("rawTotal").textContent = `৳${raw.toLocaleString()}`;
+        document.getElementById("bundleTotal").textContent = `৳${Math.round(raw * 0.9).toLocaleString()}`;
+      }
+
+      function renderBag() {
+        document.getElementById("bagCount").textContent = bag.length;
+        const el = document.getElementById("bagItems");
+        el.innerHTML = bag.length
+          ? bag.map(x => `<div class="bag-row"><span>${x.name} (${x.size})</span><strong>৳${x.price.toLocaleString()}</strong></div>`).join("")
+          : "<p style='color:#777;font-size:13px;'>Your bag is empty.</p>";
+        document.getElementById("bagTotal").textContent = `৳${bag.reduce((s, x) => s + x.price, 0).toLocaleString()}`;
+      }
+
+      const modalBg = document.getElementById("modalBg");
+      const zoomBox = document.getElementById("zoomBox");
+      function openModal(item) {
+        modalItem = item;
+        zoomBox.classList.remove("zoomed");
+        document.getElementById("modalImg").src = item.thumb;
+        document.getElementById("modalTitle").textContent = item.name;
+        document.getElementById("modalSub").textContent = item.sub;
+        document.getElementById("modalDesc").textContent = item.desc;
+        document.getElementById("modalPrice").textContent = `৳${item.price.toLocaleString()}`;
+        modalBg.classList.add("open");
+      }
+      zoomBox.onclick = () => zoomBox.classList.toggle("zoomed");
+      document.getElementById("closeModal").onclick = () => modalBg.classList.remove("open");
+      modalBg.onclick = e => { if (e.target === modalBg) modalBg.classList.remove("open"); };
+      document.getElementById("modalAddBtn").onclick = () => {
+        if (!modalItem) return;
+        bag.push({ name: modalItem.name, size: chosen[modalItem.id] || "M", price: modalItem.price });
+        renderBag();
+        modalBg.classList.remove("open");
+      };
+
+      function startAuto() {
+        stopAuto();
+        if (!autoPlay) return;
+        timer = setInterval(() => {
+          active = (active + 1) % looks.length;
+          renderAll();
+        }, 4000);
+      }
+      function stopAuto() { if (timer) clearInterval(timer); }
+
+      const autoBtn = document.getElementById("autoBtn");
+      autoBtn.onclick = () => {
+        autoPlay = !autoPlay;
+        autoBtn.textContent = autoPlay ? "Auto-Play: ON" : "Auto-Play: OFF";
+        autoBtn.classList.toggle("on", autoPlay);
+        startAuto();
+      };
+
+      function renderAll() { renderRunway(); renderTicks(); renderPanel(); }
+
+      document.getElementById("prevBtn").onclick = () => { active = (active - 1 + looks.length) % looks.length; renderAll(); startAuto(); };
+      document.getElementById("nextBtn").onclick = () => { active = (active + 1) % looks.length; renderAll(); startAuto(); };
+      document.getElementById("addLookBtn").onclick = () => {
+        looks[active].items.forEach(it => bag.push({ name: it.name, size: chosen[it.id] || "M", price: it.price }));
+        renderBag();
+        document.getElementById("drawerBg").classList.add("open");
+      };
+
+      const drawerBg = document.getElementById("drawerBg");
+      document.getElementById("openBag").onclick = () => drawerBg.classList.add("open");
+      document.getElementById("closeBag").onclick = () => drawerBg.classList.remove("open");
+      drawerBg.onclick = e => { if (e.target === drawerBg) drawerBg.classList.remove("open"); };
+      document.getElementById("checkoutBtn").onclick = () => {
+        if (!bag.length) return;
+        alert("Order placed!");
+        bag.length = 0; renderBag(); drawerBg.classList.remove("open");
+      };
+
+      renderAll();
+      renderBag();
+      startAuto();
+    })();
+  </script>
+</body>
+</html>
